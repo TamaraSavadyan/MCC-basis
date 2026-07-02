@@ -18,6 +18,7 @@ BROKER_CONNECT_DELAY_SECONDS = 1.0
 
 
 async def connect_broker() -> None:
+    """Подключение к RabbitMQ с retry при временных DNS/network сбоях на старте."""
     last_error: Exception | None = None
     for attempt in range(BROKER_CONNECT_RETRIES):
         try:
@@ -39,6 +40,7 @@ async def connect_broker() -> None:
 
 
 async def outbox_publisher_loop(stop_event: asyncio.Event) -> None:
+    """Опрашивать outbox и публиковать pending events до сигнала stop_event."""
     publisher = OutboxPublisher()
     while not stop_event.is_set():
         try:
@@ -58,6 +60,7 @@ async def outbox_publisher_loop(stop_event: asyncio.Event) -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """FastAPI lifespan: подключение broker и фоновый outbox publisher."""
     stop_event = asyncio.Event()
 
     await connect_broker()
@@ -71,6 +74,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
+    """Собрать и настроить FastAPI-приложение."""
     app = FastAPI(
         title="Payment Processing Service",
         version="1.0.0",

@@ -8,6 +8,7 @@ from app.schemas.payment import CreatePaymentRequest
 
 
 def test_create_payment_request_valid() -> None:
+    """Валидный payload создания платежа проходит Pydantic-валидацию."""
     request = CreatePaymentRequest(
         amount=Decimal("1500.00"),
         currency=Currency.RUB,
@@ -20,6 +21,7 @@ def test_create_payment_request_valid() -> None:
 
 
 def test_create_payment_request_rejects_non_positive_amount() -> None:
+    """Нулевая amount отклоняется schema-валидацией."""
     with pytest.raises(ValidationError):
         CreatePaymentRequest(
             amount=Decimal("0"),
@@ -30,6 +32,7 @@ def test_create_payment_request_rejects_non_positive_amount() -> None:
 
 
 def test_payment_status_values() -> None:
+    """PaymentStatus enum содержит ожидаемые строковые значения."""
     assert PaymentStatus.PENDING.value == "pending"
     assert PaymentStatus.SUCCEEDED.value == "succeeded"
     assert PaymentStatus.FAILED.value == "failed"

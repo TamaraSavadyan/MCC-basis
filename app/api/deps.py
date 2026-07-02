@@ -9,6 +9,7 @@ api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 async def verify_api_key(
     api_key: str | None = Security(api_key_header),
 ) -> None:
+    """Отклонить запрос без валидного заголовка X-API-Key."""
     if not api_key or api_key != settings.api_key:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -19,6 +20,7 @@ async def verify_api_key(
 async def require_idempotency_key(
     idempotency_key: str | None = Header(None, alias="Idempotency-Key"),
 ) -> str:
+    """Требовать непустой заголовок Idempotency-Key для создания платежа."""
     if not idempotency_key or not idempotency_key.strip():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

@@ -26,6 +26,7 @@ async def create_payment(
     idempotency_key: str = Depends(require_idempotency_key),
     session: AsyncSession = Depends(get_session),
 ) -> CreatePaymentResponse:
+    """Создать платёж (202 Accepted) или вернуть существующий по idempotency key."""
     service = PaymentService(session)
     payment = await service.create_payment(body, idempotency_key)
     return CreatePaymentResponse(
@@ -44,6 +45,7 @@ async def get_payment(
     payment_id: UUID,
     session: AsyncSession = Depends(get_session),
 ) -> PaymentDetailResponse:
+    """Вернуть платёж по id; 404 если не найден."""
     service = PaymentService(session)
     payment = await service.get_payment(payment_id)
     if payment is None:

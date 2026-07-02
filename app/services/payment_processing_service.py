@@ -10,12 +10,22 @@ from app.services.payment_service import PaymentService
 
 
 class PaymentProcessingService:
+    """Оркестрация обработки платежа из очереди.
+
+    Эмуляция gateway → обновление status → webhook; пропуск уже завершённых платежей.
+    """
+
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
         self._payments = PaymentService(session)
         self._webhook = WebhookClient()
 
     async def process(self, event: PaymentNewEvent) -> None:
+        """Обработать событие payments.new: gateway, сохранение status, webhook.
+
+        Raises:
+            ValueError: платёж не найден.
+        """
         payment = await self._payments.get_payment(event.payment_id)
         if payment is None:
             raise ValueError(f"Payment {event.payment_id} not found")

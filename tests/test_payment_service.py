@@ -27,6 +27,7 @@ def session() -> AsyncMock:
 
 
 async def _assign_payment_id(payment: Payment) -> None:
+    """Тестовый helper: имитация flush в БД с присвоением payment id."""
     if payment.id is None:
         payment.id = uuid4()
 
@@ -35,6 +36,7 @@ async def _assign_payment_id(payment: Payment) -> None:
 async def test_create_payment_returns_existing_by_idempotency_key(
     session: AsyncMock,
 ) -> None:
+    """Повторный idempotency key возвращает существующий платёж без commit."""
     existing = Payment(
         id=uuid4(),
         amount=Decimal("1500.00"),
@@ -57,6 +59,7 @@ async def test_create_payment_returns_existing_by_idempotency_key(
 async def test_create_payment_persists_payment_and_outbox_event(
     session: AsyncMock,
 ) -> None:
+    """Новый платёж сохраняет и payment, и outbox event."""
     service = PaymentService(session)
     service._payments.find_by_idempotency_key = AsyncMock(return_value=None)
     service._payments.add = AsyncMock(side_effect=_assign_payment_id)
@@ -72,6 +75,7 @@ async def test_create_payment_persists_payment_and_outbox_event(
 
 @pytest.mark.asyncio
 async def test_create_payment_handles_integrity_error_race(session: AsyncMock) -> None:
+    """Гонка при concurrent insert: rollback и возврат победившего платежа."""
     existing = Payment(
         id=uuid4(),
         amount=Decimal("1500.00"),

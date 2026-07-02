@@ -9,6 +9,8 @@ logger = logging.getLogger(__name__)
 
 
 class WebhookClient:
+    """HTTP-клиент для webhook-уведомлений с exponential backoff retry."""
+
     async def send(
         self,
         url: str,
@@ -17,6 +19,11 @@ class WebhookClient:
         max_retries: int | None = None,
         base_delay: float | None = None,
     ) -> None:
+        """POST JSON payload на webhook URL; retry при ошибке.
+
+        Raises:
+            RuntimeError: исчерпаны все попытки retry.
+        """
         retries = max_retries or settings.webhook_max_retries
         delay = base_delay or settings.webhook_retry_base_delay_seconds
         last_error: Exception | None = None

@@ -10,6 +10,8 @@ from app.models.base import Base
 
 
 class OutboxEvent(Base):
+    """ORM-модель transactional outbox events до публикации в RabbitMQ."""
+
     __tablename__ = "outbox"
 
     id: Mapped[uuid.UUID] = mapped_column(

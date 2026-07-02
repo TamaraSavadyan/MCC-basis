@@ -11,18 +11,22 @@ from app.models.base import Base
 
 
 class PaymentStatus(enum.StrEnum):
+    """Состояния жизненного цикла платежа."""
     PENDING = "pending"
     SUCCEEDED = "succeeded"
     FAILED = "failed"
 
 
 class Currency(enum.StrEnum):
+    """Поддерживаемые валюты платежа."""
     RUB = "RUB"
     USD = "USD"
     EUR = "EUR"
 
 
 class Payment(Base):
+    """ORM-модель таблицы payments."""
+
     __tablename__ = "payments"
 
     id: Mapped[uuid.UUID] = mapped_column(

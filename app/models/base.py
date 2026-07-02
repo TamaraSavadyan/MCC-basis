@@ -2,4 +2,4 @@ from sqlalchemy.orm import DeclarativeBase
 
 
 class Base(DeclarativeBase):
-    pass
+    """Базовый declarative-класс SQLAlchemy для всех ORM-моделей."""

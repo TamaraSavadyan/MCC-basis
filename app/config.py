@@ -2,6 +2,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    """Конфигурация приложения из environment variables и .env."""
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     api_key: str = "dev-secret-api-key"

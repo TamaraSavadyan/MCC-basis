@@ -45,6 +45,7 @@ def session() -> AsyncMock:
 
 @pytest.mark.asyncio
 async def test_process_skips_already_finalized_payment(session: AsyncMock) -> None:
+    """Идемпотентный consumer пропускает gateway и webhook для не-pending платежей."""
     service = PaymentProcessingService(session)
     service._payments.get_payment = AsyncMock(return_value=PROCESSED_PAYMENT)
     service._payments.update_status = AsyncMock()
@@ -72,6 +73,7 @@ async def test_process_skips_already_finalized_payment(session: AsyncMock) -> No
 
 @pytest.mark.asyncio
 async def test_process_raises_when_payment_not_found(session: AsyncMock) -> None:
+    """Отсутствующий платёж вызывает ValueError."""
     service = PaymentProcessingService(session)
     service._payments.get_payment = AsyncMock(return_value=None)
 
@@ -81,6 +83,7 @@ async def test_process_raises_when_payment_not_found(session: AsyncMock) -> None
 
 @pytest.mark.asyncio
 async def test_process_updates_status_and_sends_webhook(session: AsyncMock) -> None:
+    """Успешный сценарий: результат gateway сохранён и webhook отправлен."""
     finalized = Payment(
         id=PENDING_PAYMENT.id,
         amount=PENDING_PAYMENT.amount,

@@ -9,6 +9,7 @@ from app.models.payment import Currency, PaymentStatus
 
 
 class CreatePaymentRequest(BaseModel):
+    """Тело запроса POST /api/v1/payments."""
     amount: Decimal = Field(gt=0, decimal_places=2)
     currency: Currency
     description: str = Field(min_length=1, max_length=2000)
@@ -17,12 +18,14 @@ class CreatePaymentRequest(BaseModel):
 
 
 class CreatePaymentResponse(BaseModel):
+    """Ответ 202 Accepted после создания платежа."""
     payment_id: UUID
     status: PaymentStatus
     created_at: datetime
 
 
 class PaymentDetailResponse(BaseModel):
+    """Полное представление платежа для GET /api/v1/payments/{id}."""
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
     id: UUID

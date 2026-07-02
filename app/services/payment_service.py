@@ -13,20 +13,32 @@ from app.schemas.payment import CreatePaymentRequest
 
 
 class PaymentService:
+    """Бизнес-логика платежей.
+
+    Создаёт payment и outbox event в одной транзакции; обеспечивает idempotency.
+    """
+
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
         self._payments = PaymentRepository(session)
         self._outbox = OutboxRepository(session)
 
     async def get_by_idempotency_key(self, key: str) -> Payment | None:
+        """Найти платёж по idempotency key клиента."""
         return await self._payments.find_by_idempotency_key(key)
 
     async def get_payment(self, payment_id: UUID) -> Payment | None:
+        """Вернуть платёж по id или None."""
         return await self._payments.find_by_id(payment_id)
 
     async def create_payment(
         self, data: CreatePaymentRequest, idempotency_key: str
     ) -> Payment:
+        """Создать платёж или вернуть существующий по idempotency key.
+
+        Raises:
+            IntegrityError: гонка при insert и платёж не найден после rollback.
+        """
         existing = await self.get_by_idempotency_key(idempotency_key)
         if existing is not None:
             return existing
@@ -72,6 +84,7 @@ class PaymentService:
         status: PaymentStatus,
         processed_at: datetime | None = None,
     ) -> Payment | None:
+        """Обновить status и processed_at; None если платёж не найден."""
         payment = await self.get_payment(payment_id)
         if payment is None:
             return None

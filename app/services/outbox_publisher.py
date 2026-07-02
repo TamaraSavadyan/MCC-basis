@@ -11,7 +11,17 @@ logger = logging.getLogger(__name__)
 
 
 class OutboxPublisher:
+    """Публикует неотправленные outbox-события в RabbitMQ.
+
+    SELECT FOR UPDATE SKIP LOCKED; останавливает batch при первой ошибке publish.
+    """
+
     async def publish_pending(self, session: AsyncSession) -> int:
+        """Опубликовать неотправленные записи outbox.
+
+        Returns:
+            Количество успешно опубликованных events.
+        """
         repository = OutboxRepository(session)
         events = await repository.fetch_unpublished()
         published_count = 0

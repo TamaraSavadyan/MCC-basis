@@ -21,6 +21,7 @@ RETRY_HEADER = "x-retry-count"
 
 
 async def publish_to_dlq(event: PaymentNewEvent, reason: str) -> None:
+    """Отправить неуспешное сообщение в dead-letter queue с причиной ошибки."""
     await broker.publish(
         {**event.model_dump(mode="json"), "dlq_reason": reason},
         exchange=settings.payments_dlx,
@@ -37,6 +38,7 @@ async def handle_payment_new(
     event: PaymentNewEvent,
     message: RabbitMessage,
 ) -> None:
+    """Обработать payments.new: обработка платежа; retry или DLQ при ошибке."""
     retry_count = int(message.headers.get(RETRY_HEADER, 0))
 
     try:
@@ -66,6 +68,7 @@ async def handle_payment_new(
 
 @broker.subscriber(dlq_queue, dlx_exchange)
 async def handle_dlq_message(payload: dict[str, object]) -> None:
+    """Залогировать сообщения, попавшие в dead-letter queue."""
     logger.warning(
         "DLQ message received",
         extra={
